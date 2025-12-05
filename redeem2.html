@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>世界唐氏症日 悠遊卡兌換</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      padding: 24px;
+      max-width: 480px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .card {
+      border: 1px solid #eee;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+    p {
+      line-height: 1.6;
+      font-size: 0.95rem;
+    }
+    button {
+      margin-top: 16px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+    }
+    button.primary {
+      background: #007bff;
+      color: white;
+    }
+    button.primary:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    /* 為清除按鈕新增樣式 */
+    button.secondary {
+      background: #6c757d; /* 灰色 */
+      color: white;
+    }
+    .status {
+      margin-top: 12px;
+      font-weight: bold;
+    }
+    .status-ok { color: #28a745; }
+    .status-used { color: #dc3545; }
+    .hint {
+      font-size: 0.8rem;
+      color: #888;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>世界唐氏症日 悠遊卡兌換</h1>
+    <p>感謝你來到世界唐氏症日台北車站活動 💛<br>
+       每位參加者限領一次悠遊卡。</p>
+
+    <button id="redeemBtn" class="primary">我已領取悠遊卡（點擊兌換）</button>
+    
+    <button id="clearBtn" class="secondary" style="margin-top: 10px; padding: 8px 16px;">清除兌換紀錄（測試重置）</button>
+
+    <div id="status" class="status"></div>
+      </div>
+
+  <script>
+    const btn = document.getElementById('redeemBtn');
+    const clearBtn = document.getElementById('clearBtn'); // 取得清除按鈕
+    const statusEl = document.getElementById('status');
+    const claimKey = 'dsf_redeemed_timestamp'; 
+
+    // 將時間戳記轉換為易讀的日期和時間格式
+    function formatTimestamp(timestamp) {
+      if (!timestamp) return '未知時間';
+      const date = new Date(parseInt(timestamp, 10)); 
+      const options = {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      };
+      return date.toLocaleString('zh-TW', options); 
+    }
+
+    // 檢查這支手機是否已經按過
+    function checkStatus() {
+      const redeemedTimestamp = localStorage.getItem(claimKey); 
+
+      if (redeemedTimestamp) {
+        // 已兌換
+        const formattedTime = formatTimestamp(redeemedTimestamp);
+
+        btn.disabled = true;
+        btn.textContent = '已兌換完成';
+        statusEl.innerHTML = `
+          系統顯示：本手機已兌換過悠遊卡。<br>
+          **兌換時間：${formattedTime}**
+        `; 
+        statusEl.className = 'status status-used';
+        clearBtn.style.display = 'block'; // 顯示清除按鈕
+      } else {
+        // 尚未兌換
+        btn.disabled = false;
+        btn.textContent = '我已領取悠遊卡（點擊兌換）';
+        statusEl.textContent = '尚未兌換，請領到悠遊卡後再按「已兌換」。';
+        statusEl.className = 'status status-ok';
+        clearBtn.style.display = 'none'; // 隱藏清除按鈕（避免誤操作）
+      }
+    }
+
+    // 使用者按下「已兌換」
+    btn.addEventListener('click', function() {
+      if (confirm('請確認你已在現場拿到悠遊卡，再按下「確定」。')) {
+        const currentTimestamp = new Date().getTime().toString(); 
+        localStorage.setItem(claimKey, currentTimestamp); 
+        checkStatus();
+      }
+    });
+
+    // ************************************
+    // 【修改點二】新增清除按鈕的事件監聽
+    // ************************************
+    clearBtn.addEventListener('click', function() {
+      if (confirm('確定要清除本手機的兌換紀錄嗎？（測試重置）')) {
+        // 使用 removeItem 來刪除儲存的時間戳記
+        localStorage.removeItem(claimKey); 
+        // 刪除後重新檢查並顯示狀態
+        checkStatus(); 
+        alert('兌換紀錄已清除！');
+      }
+    });
+
+    // 頁面打開時就先檢查一次
+    checkStatus();
+  </script>
+</body>
+</html>
